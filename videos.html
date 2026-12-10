@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BossD Videos</title>
+<meta name="description" content="Videos from BossD, the mobile app that helps young people take charge of their daily life.">
+<style>
+  :root { --purple:#3B1A6B; --cream:#F3EDE0; --ink:#1b1b1f; --muted:#5b5866; --card:#ffffff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--cream); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.55; }
+  a { color:var(--purple); }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; max-width:960px; margin:0 auto; padding:20px 20px 8px; }
+  header .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:800; font-size:20px; color:var(--purple); }
+  header .brand img { height:46px; width:auto; display:block; }
+  nav a { margin-left:18px; text-decoration:none; font-weight:600; }
+  nav a:hover, nav a[aria-current="page"] { text-decoration:underline; }
+  main { max-width:960px; margin:0 auto; padding:12px 20px 48px; }
+  h1 { color:var(--purple); font-size:34px; margin:18px 0 6px; line-height:1.15; }
+  .lead { color:var(--muted); font-size:17px; margin:0 0 28px; max-width:620px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px; align-items:start; }
+  .video-card { background:var(--card); border-radius:18px; padding:18px; box-shadow:0 2px 14px rgba(59,26,107,.10); max-width:420px; width:100%; margin:0 auto; }
+  .video-card video { display:block; width:100%; aspect-ratio:9/16; max-height:78vh; background:#000; border-radius:12px; object-fit:contain; }
+  .video-card h2 { font-size:20px; margin:14px 0 4px; color:var(--purple); }
+  .video-card p { margin:0 0 10px; font-size:15px; color:var(--muted); }
+  details { font-size:14px; margin-top:6px; }
+  summary { cursor:pointer; color:var(--purple); font-weight:600; }
+  details p { color:var(--ink); margin:8px 0 0; }
+  .source { font-size:12px; color:var(--muted); margin-top:8px; }
+  footer { max-width:960px; margin:0 auto; padding:20px; font-size:13px; color:var(--muted); border-top:1px solid rgba(59,26,107,.15); }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/bossd-logo-purple.png" alt="BossD"></a>
+  <nav>
+    <a href="/videos.html" aria-current="page">Videos</a>
+    <a href="/support.html">Support</a>
+    <a href="/privacy.html">Privacy</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Videos</h1>
+  <p class="lead">Short films from the BossD team about the young people we build for. More will appear here as we make them.</p>
+
+  <div class="grid">
+    <!-- To add another video: copy this whole <article> block, change the file names, title and text. -->
+    <article class="video-card">
+      <video controls playsinline preload="metadata" poster="/videos/understanding-comes-first.jpg">
+        <source src="/videos/understanding-comes-first.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="/videos/understanding-comes-first.mp4">Download it here</a>.
+      </video>
+      <h2>Understanding comes first</h2>
+      <p>48 seconds on what it takes for a young person to manage school, activities and family, and why understanding their world is the first step towards supporting their independence.</p>
+      <details>
+        <summary>Read the words in the video</summary>
+        <p>We see their schedules. But do we always see what it takes to manage them? Extracurricular activities. Family responsibilities. Growing up comes with growing responsibilities. A study by the American Psychological Association surveying 1,018 US teenagers identified managing their time to balance activities as a significant source of stress. Understanding their world is an important first step towards supporting their independence.</p>
+      </details>
+      <div class="source">Source cited in the video: American Psychological Association, Stress in America, published in 2014.</div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  &copy; 2026 Ethurion Inc., Hamilton, Ontario, Canada &middot; <a href="mailto:info@ethurion.com">info@ethurion.com</a> &middot; <a href="https://ethurion.com">ethurion.com</a>
+</footer>
+</body>
+</html>
