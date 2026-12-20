@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>BossD parent page</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background:#F6F4FA; color:#1b1b1f; margin:0; padding:24px 16px; }
+  .card { background:#fff; border-radius:18px; padding:28px 24px; max-width:520px; margin:0 auto 16px; box-shadow:0 6px 24px rgba(59,26,107,.12); }
+  h1 { font-size:22px; margin:0 0 10px; color:#3B1A6B; }
+  h2 { font-size:17px; margin:0 0 6px; color:#3B1A6B; }
+  h3 { font-size:15px; margin:20px 0 6px; }
+  p, li { color:#333; font-size:15px; line-height:22px; }
+  ul { padding-left:20px; margin:6px 0; }
+  input, select, textarea { width:100%; box-sizing:border-box; border:1px solid #8d83a3; border-radius:12px; padding:13px; font-size:16px; margin:8px 0; font-family:inherit; color:#1b1b1f; background:#fff; }
+  button { background:#3B1A6B; color:#fff; border:0; border-radius:12px; padding:14px 22px; font-size:16px; font-weight:700; cursor:pointer; width:100%; margin-top:6px; }
+  button.plain { background:#fff; color:#3B1A6B; border:2px solid #3B1A6B; }
+  button[disabled] { opacity:.6; }
+  .msg { margin-top:12px; font-size:14px; color:#333; }
+  .small { font-size:13px; color:#555; }
+  .pill { display:inline-block; background:#E6F4EA; color:#14532d; font-weight:700; border-radius:999px; padding:3px 12px; font-size:13px; }
+  .stat { display:flex; gap:12px; margin:10px 0; }
+  .stat div { flex:1; background:#F6F4FA; border-radius:12px; padding:12px; text-align:center; }
+  .stat b { display:block; font-size:24px; color:#3B1A6B; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<div class="card" id="login">
+  <h1>BossD parent page</h1>
+  <p>Enter the email address you used to approve your child's account. We'll send you a link that works for 30 minutes.</p>
+  <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+  <button id="send">Email me the link</button>
+  <div class="msg" id="lmsg"></div>
+</div>
+
+<div class="card hide" id="tfa">
+  <h1>One more step</h1>
+  <div id="tfa-choose" class="hide">
+    <p>To keep your child's information safe, we ask for one more thing after the email link. Choose what's easiest for you.</p>
+    <button id="c-pin">Set a 6-digit PIN (easiest)</button>
+    <button id="c-app" class="plain">Use an authenticator app instead</button>
+  </div>
+  <div id="tfa-pinset" class="hide">
+    <p id="pinset-intro">Choose a 6-digit PIN. You'll type it each time you open this page. Pick something you'll remember and others won't guess.</p>
+    <input id="pin1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="New 6-digit PIN" />
+    <input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Type it again" />
+    <button id="pin-save">Save my PIN</button>
+  </div>
+  <div id="tfa-pin" class="hide">
+    <p>Type your 6-digit PIN.</p>
+    <input id="pin-enter" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="6-digit PIN" />
+    <button id="pin-go">Continue</button>
+    <p class="small">Forgot your PIN? Write to <a href="mailto:info@bossd.ca">info@bossd.ca</a> from this address and we'll help once we've checked it's you.</p>
+  </div>
+  <div id="tfa-setup" class="hide">
+    <p>Authenticator apps make a new 6-digit code every 30 seconds. You only set this up once.</p>
+    <h3>1. Add BossD to your authenticator app</h3>
+    <p class="small">Use any authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password and others). On your phone, tap the button. Otherwise choose "enter a setup key" in the app and type this key:</p>
+    <p><b id="tfa-key" style="letter-spacing:1px;word-break:break-all;font-size:16px"></b></p>
+    <a id="tfa-open" href="#"><button type="button">Open in my authenticator app</button></a>
+    <h3>2. Type the 6-digit code it shows</h3>
+    <input id="tfa-code1" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" />
+    <button id="tfa-confirm">Finish setup</button>
+  </div>
+  <div id="tfa-verify" class="hide">
+    <p>Open your authenticator app and type the 6-digit code for BossD.</p>
+    <input id="tfa-code2" autocomplete="one-time-code" maxlength="9" placeholder="123456" />
+    <button id="tfa-go">Continue</button>
+    <p class="small">Lost your phone? Type one of your recovery codes instead (like ab12-cd34). Each works once. No codes? Write to <a href="mailto:info@bossd.ca">info@bossd.ca</a> from this address.</p>
+  </div>
+  <div id="tfa-codes" class="hide">
+    <p><b>Save these recovery codes somewhere safe.</b> Each one works once if you lose your phone. We can't show them again.</p>
+    <p id="tfa-list" style="font-family:monospace;font-size:17px;line-height:30px"></p>
+    <button id="tfa-saved">I've saved them</button>
+  </div>
+  <div class="msg" id="tmsg"></div>
+</div>
+
+<div id="main" class="hide">
+  <div class="card">
+    <h1>BossD parent page</h1>
+    <p class="small">Signed in as <span id="who"></span>. <span id="sec"></span> This page shows account status and weekly totals only. Your child's tasks, journal and chats with the assistant are private and are never shown here.</p>
+    <button class="plain" id="out">Sign out</button>
+  </div>
+  <div id="kids"></div>
+  <div class="card" id="reqcard">
+    <h2>Send us a request</h2>
+    <p class="small">Choose what you need. We'll reply by email and check it's you before changing or deleting anything. Deleting an account is permanent.</p>
+    <select id="rchild"></select>
+    <select id="rkind">
+      <option value="delete">Delete my child's account</option>
+      <option value="details">Change my child's locked details</option>
+      <option value="dob">Correct my child's date of birth</option>
+    </select>
+    <textarea id="rnote" rows="3" maxlength="500" placeholder="Anything we should know (optional). Please don't include passwords."></textarea>
+    <button id="rsend">Send request</button>
+    <div class="msg" id="rmsg"></div>
+    <div id="rlist"></div>
+  </div>
+  <div class="card">
+    <h2>Paid extras</h2>
+    <p class="small">There are no paid extras for your child yet. When there are, you'll approve or decline them here.</p>
+  </div>
+</div>
+<script>
+  var FUNCTIONS_URL = "https://idzntjlenfcygalpwygh.supabase.co/functions/v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search).get("t");
+  if (q && /^[0-9a-f]{64}$/.test(q)) { try { sessionStorage.setItem("bossd_parent_t", q); } catch (e) {} }
+  if (q) history.replaceState(null, "", location.pathname); // keep the link out of the address bar and history
+  var T = ""; try { T = sessionStorage.getItem("bossd_parent_t") || ""; } catch (e) {}
+  function post(name, body) {
+    return fetch(FUNCTIONS_URL + "/" + name, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dateOf(s) { try { return new Date(s).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return ""; } }
+  var KIND = { delete: "Delete account", details: "Change locked details", dob: "Correct date of birth" };
+
+  $("send").onclick = function () {
+    var email = $("email").value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { $("lmsg").textContent = "Please enter a valid email address."; return; }
+    $("send").disabled = true; $("lmsg").textContent = "Sending...";
+    post("parent-link", { email: email }).then(function (x) {
+      $("send").disabled = false;
+      $("lmsg").textContent = x.ok ? "If that address approved a BossD account, we've sent a link. It works for 30 minutes. Check your spam folder too." : ((x.j && x.j.error) || "Something went wrong. Please try again.");
+    }).catch(function () { $("send").disabled = false; $("lmsg").textContent = "Couldn't reach the server. Check your connection and try again."; });
+  };
+
+  function show(d) {
+    $("login").className = "hide"; $("main").className = "";
+    $("who").textContent = d.email;
+    method = d.method;
+    $("sec").innerHTML = method === "app"
+      ? 'Sign-in step: authenticator app. <a href="#" id="s-pin">Use a PIN instead</a>'
+      : 'Sign-in step: PIN. <a href="#" id="s-chg">Change PIN</a> or <a href="#" id="s-app">use an authenticator app</a>';
+    var go = function (id, fn) { var el = $(id); if (el) el.onclick = function (e) { e.preventDefault(); fn(); }; };
+    go("s-pin", function () { $("main").className = "hide"; $("tfa").className = "card"; $("pinset-intro").textContent = "Choose a 6-digit PIN to use instead of the app."; tfaShow("pinset"); });
+    go("s-chg", function () { $("main").className = "hide"; $("tfa").className = "card"; $("pinset-intro").textContent = "Choose a new 6-digit PIN."; tfaShow("pinset"); });
+    go("s-app", function () { $("main").className = "hide"; $("tfa").className = "card"; startSetup(); });
+    var html = "";
+    if (!d.children.length) html = '<div class="card"><p>No active accounts are linked to this address. If your child deleted their account, there is nothing more to show.</p></div>';
+    d.children.forEach(function (c) {
+      html += '<div class="card"><h2>' + esc(c.name) + '</h2><p><span class="pill">Approved</span> ' + esc(dateOf(c.approvedAt) ? "on " + dateOf(c.approvedAt) : "") + '</p>' +
+        '<p class="small">Age group: ' + esc(c.ageBand) + '</p>';
+      if (c.chosen) html += '<p class="small"><b>' + esc(c.name) + ' chose to keep sharing this with you.</b> They can turn it off at any time.</p>';
+      if (c.summary) {
+        html += '<h3>Last 7 days</h3><div class="stat"><div><b>' + c.summary.planned + '</b>things planned</div><div><b>' + c.summary.done + '</b>done</div></div>' +
+          '<p class="small">Totals only. We never show what the items are.</p>';
+      } else {
+        html += '<p class="small">' + esc(c.name) + ' is now 16 or older and manages their own account, so weekly totals are no longer shown. If they choose to share again, they will appear here.</p>';
+      }
+      html += '</div>';
+    });
+    $("kids").innerHTML = html;
+    var open = d.children.filter(function (c) { return c.access; });
+    $("reqcard").className = open.length ? "card" : "hide";
+    $("rchild").innerHTML = open.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join("");
+    var names = {}; d.children.forEach(function (c) { names[c.id] = c.name; });
+    $("rlist").innerHTML = d.requests.length ? '<h3>Your requests</h3><ul>' + d.requests.filter(function (r) { return names[r.child_id]; }).map(function (r) {
+      return "<li>" + esc(KIND[r.kind] || r.kind) + " for " + esc(names[r.child_id]) + " (" + esc(r.status) + ", " + esc(dateOf(r.created_at)) + ")</li>";
+    }).join("") + "</ul>" : "";
+  }
+  function tfaShow(which) {
+    $("login").className = "hide"; $("main").className = "hide"; $("tfa").className = "card";
+    ["tfa-choose", "tfa-pinset", "tfa-pin", "tfa-setup", "tfa-verify", "tfa-codes"].forEach(function (id) { $(id).className = id === "tfa-" + which ? "" : "hide"; });
+    $("tmsg").textContent = "";
+  }
+  function tfaErr(x) { $("tmsg").textContent = (x.j && x.j.error) || "Something went wrong. Please try again."; if (x.status === 401 && /new link|expired|valid/i.test(x.j && x.j.error || "")) { try { sessionStorage.removeItem("bossd_parent_t"); } catch (e) {} } }
+  var method = "";
+  function startSetup() {
+    tfaShow("setup");
+    post("parent-portal", { t: T, action: "setup" }).then(function (x) {
+      if (!x.ok) { tfaErr(x); return; }
+      $("tfa-key").textContent = x.j.secret.replace(/(.{4})/g, "$1 ").trim();
+      $("tfa-open").href = x.j.uri;
+    });
+  }
+  $("tfa-confirm").onclick = function () {
+    $("tfa-confirm").disabled = true;
+    post("parent-portal", { t: T, action: "confirm", code: $("tfa-code1").value }).then(function (x) {
+      $("tfa-confirm").disabled = false;
+      if (!x.ok) { tfaErr(x); return; }
+      $("tfa-list").innerHTML = x.j.recoveryCodes.map(esc).join("<br>");
+      tfaShow("codes");
+    });
+  };
+  $("c-pin").onclick = function () { tfaShow("pinset"); };
+  $("c-app").onclick = function () { startSetup(); };
+  $("pin-save").onclick = function () {
+    var a = $("pin1").value, b = $("pin2").value;
+    if (!/^\d{6}$/.test(a)) { $("tmsg").textContent = "Please use exactly 6 digits."; return; }
+    if (a !== b) { $("tmsg").textContent = "The two PINs don't match."; return; }
+    $("pin-save").disabled = true;
+    post("parent-portal", { t: T, action: "pin_set", pin: a }).then(function (x) {
+      $("pin-save").disabled = false;
+      if (!x.ok) { tfaErr(x); return; }
+      $("pin1").value = ""; $("pin2").value = ""; $("tfa").className = "hide"; load();
+    });
+  };
+  $("pin-go").onclick = function () {
+    $("pin-go").disabled = true;
+    post("parent-portal", { t: T, action: "pin_verify", pin: $("pin-enter").value }).then(function (x) {
+      $("pin-go").disabled = false; $("pin-enter").value = "";
+      if (!x.ok) { tfaErr(x); return; }
+      $("tfa").className = "hide"; load();
+    });
+  };
+  $("tfa-saved").onclick = function () { $("tfa").className = "hide"; load(); };
+  $("tfa-go").onclick = function () {
+    $("tfa-go").disabled = true;
+    post("parent-portal", { t: T, action: "verify", code: $("tfa-code2").value }).then(function (x) {
+      $("tfa-go").disabled = false;
+      if (!x.ok) { tfaErr(x); return; }
+      $("tfa").className = "hide"; load();
+    });
+  };
+  function load() {
+    post("parent-portal", { t: T, action: "overview" }).then(function (x) {
+      if (x.ok && x.j.stage === "choose") { tfaShow("choose"); return; }
+      if (x.ok && x.j.stage === "pin") { tfaShow("pin"); return; }
+      if (x.ok && x.j.stage === "verify") { tfaShow("verify"); return; }
+      if (x.ok) show(x.j);
+      else { try { sessionStorage.removeItem("bossd_parent_t"); } catch (e) {} T = ""; $("lmsg").textContent = (x.j && x.j.error) || ""; }
+    }).catch(function () { $("lmsg").textContent = "Couldn't reach the server. Check your connection and try again."; });
+  }
+  if (T) load();
+
+  $("rsend").onclick = function () {
+    var kind = $("rkind").value;
+    if (kind === "delete" && !confirm("Ask us to delete this account? We'll email you to confirm first. Deleting is permanent.")) return;
+    $("rsend").disabled = true; $("rmsg").textContent = "Sending...";
+    post("parent-portal", { t: T, action: "request", childId: $("rchild").value, kind: kind, note: $("rnote").value }).then(function (x) {
+      $("rsend").disabled = false;
+      if (x.ok) { $("rmsg").textContent = "Sent. We'll reply by email."; $("rnote").value = ""; load(); }
+      else $("rmsg").textContent = (x.j && x.j.error) || "Something went wrong. Please try again.";
+    }).catch(function () { $("rsend").disabled = false; $("rmsg").textContent = "Couldn't reach the server."; });
+  };
+  $("out").onclick = function () {
+    post("parent-portal", { t: T, action: "end" }).then(function () {
+      try { sessionStorage.removeItem("bossd_parent_t"); } catch (e) {}
+      location.reload();
+    });
+  };
+</script>
+</body>
+</html>
