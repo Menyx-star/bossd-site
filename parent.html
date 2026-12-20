@@ -99,9 +99,9 @@
     <div class="msg" id="rmsg"></div>
     <div id="rlist"></div>
   </div>
-  <div class="card">
-    <h2>Paid extras</h2>
-    <p class="small">There are no paid extras for your child yet. When there are, you'll approve or decline them here.</p>
+  <div class="card" id="notices">
+    <h2>News and paid extras</h2>
+    <div id="nlist"><p class="small">There is nothing new for your child right now. When there is a new update or a paid extra, you'll see it here, and paid extras only work once you approve them.</p></div>
   </div>
 </div>
 <script>
@@ -158,10 +158,36 @@
     var open = d.children.filter(function (c) { return c.access; });
     $("reqcard").className = open.length ? "card" : "hide";
     $("rchild").innerHTML = open.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join("");
+    renderNotices(d.notices || []);
     var names = {}; d.children.forEach(function (c) { names[c.id] = c.name; });
     $("rlist").innerHTML = d.requests.length ? '<h3>Your requests</h3><ul>' + d.requests.filter(function (r) { return names[r.child_id]; }).map(function (r) {
       return "<li>" + esc(KIND[r.kind] || r.kind) + " for " + esc(names[r.child_id]) + " (" + esc(r.status) + ", " + esc(dateOf(r.created_at)) + ")</li>";
     }).join("") + "</ul>" : "";
+  }
+  var NKIND = { update: "Update", promotion: "Offer", paid_feature: "New paid extra" };
+  function renderNotices(list) {
+    if (!list.length) return;
+    $("nlist").innerHTML = list.map(function (n) {
+      var h = '<h3>' + esc(NKIND[n.kind] || "News") + ': ' + esc(n.title) + '</h3><p>' + esc(n.body) + '</p>' + (n.price ? '<p><b>Price: ' + esc(n.price) + '</b></p>' : '') +
+        '<p class="small">' + esc(dateOf(n.publishedAt)) + '</p>';
+      if (n.kind === "paid_feature") {
+        h += '<p class="small">Your child can\'t use this until you approve it. Approving doesn\'t charge anything; any purchase is made separately. You can change your answer here at any time.</p>';
+        n.answers.forEach(function (a) {
+          h += '<p><b>' + esc(a.name) + '</b>: ' + (a.response === "approved" ? "approved" : a.response === "declined" ? "declined" : "waiting for you") + '</p>' +
+            '<button class="nresp" data-n="' + esc(n.id) + '" data-c="' + esc(a.childId) + '" data-r="approved">Approve for ' + esc(a.name) + '</button>' +
+            '<button class="plain nresp" data-n="' + esc(n.id) + '" data-c="' + esc(a.childId) + '" data-r="declined">Decline for ' + esc(a.name) + '</button>';
+        });
+      }
+      return h;
+    }).join("<hr>");
+    Array.prototype.forEach.call(document.querySelectorAll(".nresp"), function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        post("parent-portal", { t: T, action: "notice_respond", noticeId: b.getAttribute("data-n"), childId: b.getAttribute("data-c"), response: b.getAttribute("data-r") }).then(function (x) {
+          if (x.ok) load(); else { b.disabled = false; alert((x.j && x.j.error) || "Something went wrong. Please try again."); }
+        }).catch(function () { b.disabled = false; });
+      };
+    });
   }
   function tfaShow(which) {
     $("login").className = "hide"; $("main").className = "hide"; $("tfa").className = "card";
