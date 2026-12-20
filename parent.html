@@ -30,6 +30,7 @@
 <div class="card" id="login">
   <h1>BossD parent page</h1>
   <p>Enter the email address you used to approve your child's account. We'll send you a link that works for 30 minutes.</p>
+  <p class="small">We can send one link every 5 minutes. If you asked a moment ago, please wait and check your inbox and spam folder.</p>
   <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
   <button id="send">Email me the link</button>
   <div class="msg" id="lmsg"></div>
@@ -119,13 +120,29 @@
   function dateOf(s) { try { return new Date(s).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return ""; } }
   var KIND = { delete: "Delete account", details: "Change locked details", dob: "Correct date of birth" };
 
+  // The server sends one link per address every 5 minutes: show a countdown so nobody taps and waits for nothing.
+  var waitTimer = null;
+  function startWait(until) {
+    try { localStorage.setItem("bossd_parent_wait", String(until)); } catch (e) {}
+    if (waitTimer) clearInterval(waitTimer);
+    function tick() {
+      var left = Math.ceil((until - Date.now()) / 1000);
+      if (left <= 0) { clearInterval(waitTimer); waitTimer = null; $("send").disabled = false; $("send").textContent = "Email me the link"; return; }
+      $("send").disabled = true;
+      $("send").textContent = "Send another link in " + Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
+    }
+    tick(); if (waitTimer === null && until > Date.now()) waitTimer = setInterval(tick, 1000);
+  }
+  try { var w = Number(localStorage.getItem("bossd_parent_wait") || 0); if (w > Date.now()) startWait(w); } catch (e) {}
+
   $("send").onclick = function () {
     var email = $("email").value.trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) { $("lmsg").textContent = "Please enter a valid email address."; return; }
     $("send").disabled = true; $("lmsg").textContent = "Sending...";
     post("parent-link", { email: email }).then(function (x) {
       $("send").disabled = false;
-      $("lmsg").textContent = x.ok ? "If that address approved a BossD account, we've sent a link. It works for 30 minutes. Check your spam folder too." : ((x.j && x.j.error) || "Something went wrong. Please try again.");
+      $("lmsg").textContent = x.ok ? "If that address approved a BossD account, we've sent a link. It works for 30 minutes. Check your spam folder too. If you need another one, you can ask again in 5 minutes." : ((x.j && x.j.error) || "Something went wrong. Please try again.");
+      if (x.ok) startWait(Date.now() + 5 * 60 * 1000);
     }).catch(function () { $("send").disabled = false; $("lmsg").textContent = "Couldn't reach the server. Check your connection and try again."; });
   };
 
