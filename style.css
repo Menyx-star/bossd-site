@@ -47,3 +47,4 @@ details p{color:var(--text);margin:8px 0 0}
 .social .soc span{font-weight:400;color:var(--muted)}
 .social .soc.soon{cursor:default}
 footer{padding-top:24px;padding-bottom:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:48px}
+main>.links{margin-top:8px}
