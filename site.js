@@ -4,9 +4,10 @@ var BOSSD = {
   appStoreUrl: "",      // e.g. "https://apps.apple.com/ca/app/bossd/id0000000000"
   googlePlayUrl: "",    // e.g. "https://play.google.com/store/apps/details?id=ca.bossd"
   social: {
-    instagram: "",      // e.g. "https://www.instagram.com/yourhandle"
-    tiktok: "",         // e.g. "https://www.tiktok.com/@yourhandle"
-    youtube: ""         // e.g. "https://www.youtube.com/@yourhandle"
+    instagram: "https://www.instagram.com/bossd7908/",
+    tiktok: "https://www.tiktok.com/@bossd7908",
+    facebook: "https://www.facebook.com/profile.php?id=61596994244587",
+    threads: "https://www.threads.com/@bossd7908"
   }
 };
 (function () {
