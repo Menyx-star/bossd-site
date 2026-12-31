@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Calendar</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css">
+<style>header .brand img { height:140px; max-width:100%; width:auto; object-fit:contain; display:block; } .result{text-align:center;padding:20px 0} .result .mark{font-size:48px;line-height:1;margin-bottom:8px} .result h1{margin:8px 0}</style>
+</head><body>
+<header><a class="brand" href="/"><img src="/bossd-logo-purple.png" alt="BossD"></a><nav><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a></nav></header>
+<main>
+<div class="card result">
+<div class="mark" id="mark">&#10003;</div>
+<h1 id="title">Google Calendar connected</h1>
+<p id="text">You can close this tab and go back to BossD.</p>
+</div>
+</main>
+<footer>&copy; 2026 Ethurion Inc., Hamilton, Ontario, Canada.</footer>
+<script>
+(function () {
+  var s = new URLSearchParams(location.search).get("status");
+  var t = document.getElementById("title"), x = document.getElementById("text"), m = document.getElementById("mark");
+  if (s === "cancelled") {
+    m.textContent = "\u2013"; t.textContent = "Google Calendar was not connected";
+    x.textContent = "You cancelled the connection, so nothing changed. You can close this tab and go back to BossD. You can connect again any time in Settings.";
+  } else if (s === "error") {
+    m.textContent = "!"; t.textContent = "Something went wrong";
+    x.textContent = "BossD could not connect to Google Calendar this time. Close this tab, go back to BossD and try again in Settings. If it keeps happening, write to info@bossd.ca.";
+  }
+})();
+</script>
+</body></html>
